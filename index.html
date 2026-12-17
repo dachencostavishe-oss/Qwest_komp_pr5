@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎮 Квест: Порятунок Презентації (5 клас)</title>
+  <style>
+    :root {
+      --primary: #6C5CE7;
+      --secondary: #00CEC9;
+      --accent: #FF7675;
+      --yellow: #FDCB6E;
+      --green: #00B894;
+      --pink: #E84393;
+      --bg-grad: linear-gradient(135deg, #a29bfe 0%, #74b9ff 50%, #55efc4 100%);
+      --card-bg: #ffffff;
+      --text: #2D3436;
+      --muted: #636E72;
+      --radius: 20px;
+      --shadow: 0 10px 25px rgba(108, 92, 231, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 15px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Header & Progress */
+    .hero {
+      background: linear-gradient(135deg, #6C5CE7, #E84393);
+      color: #fff;
+      padding: 25px 20px;
+      border-radius: var(--radius);
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.4rem, 4vw, 2.1rem);
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+
+    .problem-box {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(5px);
+      border-radius: 15px;
+      padding: 12px 15px;
+      margin-top: 15px;
+      font-size: 0.95rem;
+      border: 2px dashed #FDCB6E;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      padding: 12px 18px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      position: sticky;
+      top: 10px;
+      z-index: 100;
+    }
+
+    .hud-badge {
+      background: #f1f2f6;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-score {
+      background: #fff3cd;
+      color: #856404;
+      border: 2px solid var(--yellow);
+    }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 140px;
+      height: 14px;
+      background: #dfe6e9;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary), var(--pink));
+      transition: width 0.5s ease;
+    }
+
+    /* Interactive Simulator */
+    .simulator-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      border: 3px solid var(--secondary);
+    }
+
+    .sim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sim-header h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #f1f2f6;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sim-toolbar label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sim-toolbar select,
+    .sim-toolbar input[type="color"],
+    .sim-toolbar input[type="text"],
+    .sim-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 2px solid #dfe6e9;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .sim-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      transition: transform 0.15s;
+    }
+
+    .sim-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .sim-btn.play {
+      background: var(--green);
+    }
+
+    .sim-workspace {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .sim-workspace {
+        grid-template-columns: 1fr;
+      }
+      .sim-thumbs {
+        flex-direction: row !important;
+        overflow-x: auto;
+      }
+    }
+
+    .sim-thumbs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .thumb {
+      background: #dfe6e9;
+      border: 3px solid transparent;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.8rem;
+      text-align: center;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 85px;
+    }
+
+    .thumb.active {
+      border-color: var(--pink);
+      background: #ffeaa7;
+    }
+
+    .slide-canvas {
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 3px dashed #b2bec3;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      transition: all 0.4s ease;
+      overflow: hidden;
+    }
+
+    .slide-canvas.layout-split {
+      flex-direction: row;
+      justify-content: space-around;
+      text-align: left;
+    }
+
+    .slide-title-preview {
+      font-size: clamp(1.1rem, 3vw, 1.7rem);
+      font-weight: 800;
+      margin-bottom: 8px;
+      outline: none;
+      width: 100%;
+    }
+
+    .slide-body-preview {
+      font-size: clamp(0.85rem, 2vw, 1.05rem);
+      outline: none;
+      width: 100%;
+    }
+
+    .slide-sticker {
+      font-size: 2.5rem;
+      margin-top: 8px;
+      animation: bounce 1.5s infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-6px); }
+    }
+
+    /* Fullscreen Show Overlay */
+    .show-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #1e272e;
+      z-index: 999;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .show-overlay.active {
+      display: flex;
+    }
+
+    .show-stage {
+      width: 100%;
+      max-width: 800px;
+      aspect-ratio: 16 / 9;
+      background: #fff;
+      border-radius: 20px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    .show-controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+    }
+
+    /* Quest Cards */
+    .task-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .task-card.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--pink), var(--primary));
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .theory-key {
+      background: #e8f8f5;
+      border-left: 6px solid var(--secondary);
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .theory-key h3 {
+      color: #008b8b;
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .practice-box {
+      background: #f8f9fa;
+      border: 2px solid #dfe6e9;
+      padding: 16px;
+      border-radius: 14px;
+    }
+
+    .practice-box h3 {
+      color: var(--primary);
+      margin-bottom: 12px;
+      font-size: 1.05rem;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .opt-btn {
+      background: #fff;
+      border: 2px solid #dfe6e9;
+      border-radius: 12px;
+      padding: 12px 15px;
+      text-align: left;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--primary);
+      background: #f3f0ff;
+    }
+
+    .opt-btn.correct {
+      background: #d4edda;
+      border-color: var(--green);
+      color: #155724;
+    }
+
+    .opt-btn.wrong {
+      background: #f8d7da;
+      border-color: var(--accent);
+      color: #721c24;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .feedback.err {
+      display: block;
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .next-btn {
+      margin-top: 15px;
+      background: linear-gradient(135deg, var(--green), var(--secondary));
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      box-shadow: 0 5px 15px rgba(0, 184, 148, 0.3);
+    }
+
+    .next-btn.show {
+      display: inline-block;
+    }
+
+    .unlock-btn {
+      background: linear-gradient(135deg, var(--yellow), #e17055);
+      color: #2d3436;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 25px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+      display: inline-block;
+    }
+
+    .hidden-practice {
+      display: none;
+      margin-top: 15px;
+    }
+
+    .hidden-practice.open {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    /* Final Form */
+    .final-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 25px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      display: none;
+    }
+
+    .final-card.active {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .final-score-big {
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 10px 0;
+    }
+
+    .send-form {
+      max-width: 480px;
+      margin: 20px auto 0;
+      text-align: left;
+      display: grid;
+      gap: 12px;
+    }
+
+    .send-form label {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .send-form input,
+    .send-form select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid #dfe6e9;
+      font-size: 1rem;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, var(--pink), var(--primary));
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 30px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Hero -->
+    <header class="hero">
+      <h1>🚀 Квест: «Порятунок Презентації»</h1>
+      <p>Інтерактивна пригода з інформатики для 5 класу</p>
+      <div class="problem-box">
+        🚨 <strong>Проблема:</strong> Вірус <em>«Глюк-Баг»</em> зіпсував нашу шкільну презентацію перед святом! Він переплутав макети, стер кольори й сховав кнопки. Пройди <strong>12 етапів</strong>, відкрий теорію як ключ і віднови презентацію!
+        <br>⭐ За правильну відповідь з 1-ї спроби — <strong>1 бал</strong>, з 2-ї спроби — <strong>0,5 балу</strong>!
+      </div>
+    </header>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-badge">🧩 Етап: <span id="hud-step">1 / 12</span></div>
+      <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      <div class="hud-badge hud-score">🏆 Бали: <span id="hud-score">0</span> / 12</div>
+    </div>
+
+    <!-- Interactive Presentation Simulator -->
+    <section class="simulator-card" aria-label="Симулятор комп'ютерної презентації">
+      <div class="sim-header">
+        <h2>💻 Міні-симулятор презентацій (Спробуй прямо тут!)</h2>
+        <button class="sim-btn play" onclick="startSlideShow()">▶️ Показ слайдів</button>
+      </div>
+
+      <div class="sim-toolbar">
+        <label>🎨 Фон:
+          <input type="color" id="sim-bg" value="#ffeaa7" onchange="updateSlideStyle()">
+        </label>
+        <label>📐 Макет:
+          <select id="sim-layout" onchange="updateSlideStyle()">
+            <option value="center">Титульний (по центру)</option>
+            <option value="split">Дві колонки</option>
+          </select>
+        </label>
+        <label>😀 Стікер:
+          <select id="sim-sticker" onchange="updateSlideStyle()">
+            <option value="🚀">🚀 Ракета</option>
+            <option value="🌟">🌟 Зірка</option>
+            <option value="🎉">🎉 Свято</option>
+            <option value="🤖">🤖 Робот</option>
+            <option value="💡">💡 Ідея</option>
+          </select>
+        </label>
+        <button class="sim-btn" onclick="addSimSlide()">➕ Додати слайд</button>
+      </div>
+
+      <div class="sim-workspace">
+        <div class="sim-thumbs" id="sim-thumbs"></div>
+        <div class="slide-canvas" id="slide-canvas">
+          <div class="slide-title-preview" id="sim-title" contenteditable="true" oninput="saveSlideText()">Заголовок слайда ✏️</div>
+          <div class="slide-body-preview" id="sim-body" contenteditable="true" oninput="saveSlideText()">Натисни сюди, щоб змінити текст презентації!</div>
+          <div class="slide-sticker" id="sim-sticker-view">🚀</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quest Container -->
+    <main id="quest-container"></main>
+
+    <!-- Final Result & Formspree -->
+    <section class="final-card" id="final-card">
+      <h2>🎉 Ура! Презентацію врятовано!</h2>
+      <p>Ти переміг вірус «Глюк-Баг» і довів, що чудово знаєш комп’ютерні презентації! 🚀</p>
+      <div class="final-score-big"><span id="final-score">0</span> / 12 балів</div>
+      <p id="final-comment"></p>
+
+      <form class="send-form" action="https://formspree.io/f/xpprlgwz" method="POST">
+        <label for="student-name">👤 Твоє ім'я та прізвище:</label>
+        <input type="text" id="student-name" name="Учень" placeholder="Наприклад: Оленка Коваленко" required>
+
+        <label for="student-class">🏫 Твій клас:</label>
+        <select id="student-class" name="Клас" required>
+          <option value="5-А">5-А</option>
+          <option value="5-Б">5-Б</option>
+          <option value="5-В">5-В</option>
+          <option value="5-Г">5-Г</option>
+          <option value="Інший">Інший 5 клас</option>
+        </select>
+
+        <!-- Hidden fields with results -->
+        <input type="hidden" name="Загальний_бал" id="form-score">
+        <input type="hidden" name="Детальний_звіт" id="form-details">
+
+        <button type="submit" class="submit-btn">📤 Надіслати результат вчителю</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Fullscreen Slideshow Overlay -->
+  <div class="show-overlay" id="show-overlay">
+    <div class="show-stage" id="show-stage"></div>
+    <div class="show-controls">
+      <button class="sim-btn" onclick="prevShowSlide()">⬅️ Назад</button>
+      <button class="sim-btn" onclick="nextShowSlide()">Вперед ➡️</button>
+      <button class="sim-btn" style="background:#d63031" onclick="closeSlideShow()">✖️ Завершити показ</button>
+    </div>
+  </div>
+
+  <script>
+    // ---------- SIMULATOR LOGIC ----------
+    let slides = [
+      { title: "День Школи 2026 🏫", body: "Підготував учень 5 класу", bg: "#ffeaa7", layout: "center", sticker: "🚀" },
+      { title: "Наші досягнення 🏆", body: "Ми вивчили створення презентацій!", bg: "#dfe6e9", layout: "split", sticker: "🌟" }
+    ];
+    let currentSlideIdx = 0;
+    let showIdx = 0;
+
+    function renderSim() {
+      const thumbs = document.getElementById("sim-thumbs");
+      thumbs.innerHTML = "";
+      slides.forEach((s, i) => {
+        const div = document.createElement("div");
+        div.className = "thumb" + (i === currentSlideIdx ? " active" : "");
+        div.style.background = s.bg;
+        div.innerHTML = `Слайд ${i + 1}<br>${s.sticker}`;
+        div.onclick = () => {
+          currentSlideIdx = i;
+          renderSim();
+        };
+        thumbs.appendChild(div);
+      });
+
+      const s = slides[currentSlideIdx];
+      const canvas = document.getElementById("slide-canvas");
+      canvas.style.background = s.bg;
+      canvas.className = "slide-canvas" + (s.layout === "split" ? " layout-split" : "");
+      document.getElementById("sim-title").innerText = s.title;
+      document.getElementById("sim-body").innerText = s.body;
+      document.getElementById("sim-sticker-view").innerText = s.sticker;
+      document.getElementById("sim-bg").value = s.bg;
+      document.getElementById("sim-layout").value = s.layout;
+      document.getElementById("sim-sticker").value = s.sticker;
+    }
+
+    function updateSlideStyle() {
+      const s = slides[currentSlideIdx];
+      s.bg = document.getElementById("sim-bg").value;
+      s.layout = document.getElementById("sim-layout").value;
+      s.sticker = document.getElementById("sim-sticker").value;
+      renderSim();
+    }
+
+    function saveSlideText() {
+      const s = slides[currentSlideIdx];
+      s.title = document.getElementById("sim-title").innerText;
+      s.body = document.getElementById("sim-body").innerText;
+    }
+
+    function addSimSlide() {
+      if (slides.length >= 6) {
+        alert("У міні-симуляторі достатньо 6 слайдів для експериментів 😊");
+        return;
+      }
+      slides.push({
+        title: `Новий слайд ${slides.length + 1}`,
+        body: "Напиши тут свою ідею 💡",
+        bg: "#81ecec",
+        layout: "center",
+        sticker: "🎉"
+      });
+      currentSlideIdx = slides.length - 1;
+      renderSim();
+    }
+
+    function startSlideShow() {
+      showIdx = 0;
+      document.getElementById("show-overlay").classList.add("active");
+      renderShowStage();
+    }
+
+    function renderShowStage() {
+      const s = slides[showIdx];
+      const stage = document.getElementById("show-stage");
+      stage.style.background = s.bg;
+      stage.innerHTML = `
+        <h2 style="font-size:2rem;margin-bottom:15px">${s.title}</h2>
+        <p style="font-size:1.3rem;margin-bottom:15px">${s.body}</p>
+        <div style="font-size:4rem">${s.sticker}</div>
+        <div style="margin-top:20px;font-size:0.9rem;opacity:0.7">Слайд ${showIdx + 1} із ${slides.length}</div>
+      `;
+    }
+
+    function nextShowSlide() {
+      if (showIdx < slides.length - 1) { showIdx++; renderShowStage(); }
+    }
+    function prevShowSlide() {
+      if (showIdx > 0) { showIdx--; renderShowStage(); }
+    }
+    function closeSlideShow() {
+      document.getElementById("show-overlay").classList.remove("active");
+    }
+
+    // ---------- QUEST DATA (12 TASKS) ----------
+    const questData = [
+      {
+        title: "Що таке комп’ютерна презентація?",
+        theory: "Комп’ютерна презентація — це електронний документ, який складається з окремих сторінок (слайдів). Вона допомагає красиво й зрозуміло показати інформацію за допомогою тексту, зображень, звуку та анімації.",
+        question: "Яка головна одиниця (сторінка) комп’ютерної презентації?",
+        options: ["Таблиця", "Слайд", "Абзац", "Файл"],
+        answer: 1,
+        hint: "Подивися на кнопки перемикання в симуляторі вище!"
+      },
+      {
+        title: "Титульний слайд",
+        theory: "Перший слайд презентації називається титульним. На ньому зазвичай пишуть назву теми (заголовок) та відомості про автора (підзаголовок).",
+        question: "Що ОБОВ’ЯЗКОВО потрібно розмістити на титульному слайді?",
+        options: ["Список літератури", "Кінець презентації", "Заголовок теми та ім’я автора", "Тільки смайлики без тексту"],
+        answer: 2,
+        hint: "Глядач має одразу зрозуміти, про що презентація і хто її створив."
+      },
+      {
+        title: "Програми для створення презентацій",
+        theory: "Щоб створювати презентації, використовують спеціальні програми — редактори презентацій. Найвідоміші з них: Microsoft PowerPoint, Google Презентації та LibreOffice Impress.",
+        question: "Яка з наведених програм призначена для створення презентацій?",
+        options: ["Google Презентації", "Paint", "Калькулятор", "Блокнот"],
+        answer: 0,
+        hint: "У її назві вже є підказка!"
+      },
+      {
+        title: "Макет слайда",
+        theory: "Макет — це спосіб розташування об’єктів (заголовків, тексту, картинок) на слайді. У нашому симуляторі можна перемкнути макет з центру на дві колонки!",
+        question: "Для чого потрібен макет слайда?",
+        options: ["Щоб видалити презентацію", "Щоб зручно розмістити текст і картинки на слайді", "Щоб змінити мову клавіатури", "Щоб вимкнути комп’ютер"],
+        answer: 1,
+        hint: "Спробуй у симуляторі змінити поле «Макет»."
+      },
+      {
+        title: "Об’єкти на слайді",
+        theory: "На слайді можна розміщувати різні об’єкти: текст, фотографії, малюнки, фігури, таблиці, діаграми, відео та аудіофайли.",
+        question: "Який об’єкт НЕ можна додати безпосередньо на слайд презентації?",
+        options: ["Зображення", "Відео", "Справжню гарячу піцу", "Таблицю"],
+        answer: 2,
+        hint: "Обери те, що не буває цифровим об’єктом 😊"
+      },
+      {
+        title: "Кольори та контраст",
+        theory: "Текст на слайді має добре читатися. Для цього використовують контраст: на світлому фоні пишуть темним текстом, а на темному фоні — світлим.",
+        question: "Яке поєднання кольорів буде НАЙКРАЩЕ читатися на слайді?",
+        options: ["Жовтий текст на білому фоні", "Чорний текст на темно-синьому фоні", "Темно-синій текст на білому фоні", "Світло-зелений текст на салатовому фоні"],
+        answer: 2,
+        hint: "Один колір має бути світлим, інший — темним."
+      },
+      {
+        title: "Правило кількості тексту",
+        theory: "Слайд — не сторінка книги! На ньому має бути лише головна думка: короткі фрази або списки. Якщо тексту забагато, глядачам важко його читати.",
+        question: "Скільки тексту краще розміщувати на одному слайді?",
+        options: ["Лише короткі ключові фрази та тези", "Весь розділ з підручника", "Двадцять довгих абзаців дрібним шрифтом", "Чим більше слів, тим краще"],
+        answer: 0,
+        hint: "Презентація допомагає доповідачу, а не замінює його."
+      },
+      {
+        title: "Анімація та переходи",
+        theory: "Переходи — це ефекти при зміні одного слайда на інший. Анімація — це рух або поява окремих об’єктів (наприклад, тексту чи картинки) всередині слайда.",
+        question: "Чим переходи відрізняються від анімації об’єктів?",
+        options: ["Вони діють на зміну самих слайдів, а не окремих картинок", "Переходи змінюють колір монітора", "Анімація працює тільки без інтернету", "Нічим не відрізняються"],
+        answer: 0,
+        hint: "Перехід = міст між слайдами."
+      },
+      {
+        title: "Режим показу слайдів",
+        theory: "Коли презентація готова, її запускають на весь екран у режимі «Показ слайдів». У програмі PowerPoint це можна зробити клавішею F5.",
+        question: "Яка клавіша зазвичай запускає показ слайдів з самого початку?",
+        options: ["Esc", "F5", "Backspace", "Shift"],
+        answer: 1,
+        hint: "Це функціональна клавіша у верхньому ряду клавіатури."
+      },
+      {
+        title: "Як завершити показ слайдів?",
+        theory: "Під час показу слайдів на весь екран іноді потрібно швидко повернутися до редагування. Для цього натискають клавішу виходу — Esc (Escape).",
+        question: "Яку клавішу натискають, щоб вийти з режиму показу слайдів?",
+        options: ["Enter", "Space (Пробіл)", "Esc", "Delete"],
+        answer: 2,
+        hint: "Її назва перекладається як «втеча» або «вихід»."
+      },
+      {
+        title: "Дизайн та єдиний стиль",
+        theory: "Усі слайди однієї презентації варто оформляти в єдиному стилі: однакові або схожі кольори, шрифти й розмір заголовків. Так презентація виглядає професійно.",
+        question: "Що означає «єдиний стиль оформлення презентації»?",
+        options: ["Кожен слайд має зовсім різні нечитабельні шрифти", "Схожа кольорова гама та шрифти на всіх слайдах", "Використання лише чорного кольору", "Відсутність картинок"],
+        answer: 1,
+        hint: "Коли всі слайди виглядають як одна команда!"
+      },
+      {
+        title: "Фінальний слайд",
+        theory: "На останньому слайді заведено підсумовувати виступ і дякувати глядачам за увагу («Дякую за увагу!»).",
+        question: "Який напис найкраще підходить для останнього слайда презентації?",
+        options: ["Початок", "Дякую за увагу! 😊", "Заголовок 1", "Список покупок"],
+        answer: 1,
+        hint: "Будь ввічливим до своєї аудиторії!"
+      }
+    ];
+
+    let currentStep = 0;
+    let totalScore = 0;
+    let attemptsLeft = 2;
+    let reportLog = [];
+
+    function renderQuest() {
+      const container = document.getElementById("quest-container");
+      container.innerHTML = "";
+
+      questData.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "task-card" + (idx === currentStep ? " active" : "");
+        card.id = `task-${idx}`;
+
+        let optionsHtml = q.options
+          .map((opt, oIdx) => `<button class="opt-btn" onclick="checkAnswer(${idx}, ${oIdx}, this)">${opt}</button>`)
+          .join("");
+
+        card.innerHTML = `
+          <span class="step-badge">🔑 Завдання ${idx + 1} з 12</span>
+          <h2>${q.title}</h2>
+          <div class="theory-key">
+            <h3>📖 Ключ теорії (прочитай уважно!):</h3>
+            <p>${q.theory}</p>
+            <button class="unlock-btn" onclick="unlockPractice(${idx}, this)">🔓 Відкрити практичне завдання</button>
+          </div>
+
+          <div class="hidden-practice" id="practice-${idx}">
+            <div class="practice-box">
+              <h3>🎯 Завдання (1 бал з 1-ї спроби / 0,5 балу з 2-ї):</h3>
+              <p><strong>${q.question}</strong></p>
+              <div class="options" id="opts-${idx}">${optionsHtml}</div>
+              <div class="feedback" id="fb-${idx}"></div>
+              <button class="next-btn" id="next-${idx}" onclick="goNext(${idx})">
+                ${idx === questData.length - 1 ? "🏁 Завершити квест та побачити бал!" : "➡️ Перейти до наступного етапу"}
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      updateHud();
+    }
+
+    function unlockPractice(idx, btn) {
+      document.getElementById(`practice-${idx}`).classList.add("open");
+      btn.style.display = "none";
+      attemptsLeft = 2;
+    }
+
+    function checkAnswer(taskIdx, selectedIdx, btn) {
+      const q = questData[taskIdx];
+      const fb = document.getElementById(`fb-${taskIdx}`);
+      const nextBtn = document.getElementById(`next-${taskIdx}`);
+      const allBtns = document.querySelectorAll(`#opts-${taskIdx} .opt-btn`);
+
+      if (btn.classList.contains("correct") || btn.classList.contains("wrong")) return;
+
+      if (selectedIdx === q.answer) {
+        btn.classList.add("correct");
+        let gained = attemptsLeft === 2 ? 1 : 0.5;
+        totalScore += gained;
+        reportLog.push(`№${taskIdx + 1}: +${gained} б.`);
+        fb.className = "feedback ok";
+        fb.innerHTML = `✅ Супер! Правильно! Ти отримуєш <strong>+${gained} бал${gained === 1 ? "" : "у"}</strong>! 🎉`;
+        allBtns.forEach(b => b.disabled = true);
+        nextBtn.classList.add("show");
+        updateHud();
+      } else {
+        btn.classList.add("wrong");
+        attemptsLeft--;
+        if (attemptsLeft === 1) {
+          fb.className = "feedback err";
+          fb.innerHTML = `😅 Майже! Спробуй ще раз (за 2-гу спробу отримаєш 0,5 балу).<br>💡 <em>Підказка:</em> ${q.hint}`;
+        } else {
+          reportLog.push(`№${taskIdx + 1}: 0 б.`);
+          fb.className = "feedback err";
+          fb.innerHTML = `😔 Обидві спроби використано (0 балів). Правильна відповідь: <strong>«${q.options[q.answer]}»</strong>.`;
+          allBtns.forEach((b, i) => {
+            b.disabled = true;
+            if (i === q.answer) b.classList.add("correct");
+          });
+          nextBtn.classList.add("show");
+          updateHud();
+        }
+      }
+    }
+
+    function goNext(idx) {
+      if (idx < questData.length - 1) {
+        document.getElementById(`task-${idx}`).classList.remove("active");
+        currentStep = idx + 1;
+        document.getElementById(`task-${currentStep}`).classList.add("active");
+        updateHud();
+        window.scrollTo({ top: 180, behavior: "smooth" });
+      } else {
+        showFinal();
+      }
+    }
+
+    function updateHud() {
+      document.getElementById("hud-step").innerText = `${currentStep + 1} / 12`;
+      document.getElementById("hud-score").innerText = totalScore;
+      const pct = Math.round(((currentStep) / 12) * 100);
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+    }
+
+    function showFinal() {
+      document.getElementById("quest-container").style.display = "none";
+      document.getElementById("progress-bar").style.width = "100%";
+      const finalCard = document.getElementById("final-card");
+      finalCard.classList.add("active");
+      document.getElementById("final-score").innerText = totalScore;
+
+      let comment = "Молодець! Ти впорався з квестом! 💪";
+      if (totalScore >= 10) comment = "🌟 Ти справжній майстер комп’ютерних презентацій!";
+      else if (totalScore >= 7) comment = "👏 Дуже добре! Трохи практики — і буде 12!";
+      document.getElementById("final-comment").innerText = comment;
+
+      document.getElementById("form-score").value = `${totalScore} / 12`;
+      document.getElementById("form-details").value = reportLog.join(" | ");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Init
+    renderSim();
+    renderQuest();
+  </script>
+</body>
+</html>
